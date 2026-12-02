@@ -53,8 +53,9 @@ three retained.
 
 ## Manual update
 
-The [host image timer](../host/README.md#image-update-workflow) skips this
-stack. Rebuild by hand as `irae`:
+The [host image timer](../host/README.md#image-update-workflow) rebuilds the
+current checkout nightly to refresh the base image; it does not pull app
+changes. To deploy a revision by hand as `irae`:
 
 ```bash
 cd /data/stacks/job-finder
