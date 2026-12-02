@@ -40,6 +40,15 @@ by hand. For each other stack it runs three separate compose commands:
 
 It is a host job, not a container.
 
+Before the first stack, the worker looks up current npm versions once and
+exports them as build-argument variables (currently `PI_VERSION` for
+`@earendil-works/pi-coding-agent`). A stack opts in by referencing one in its
+compose build args, such as `PI_VERSION: ${PI_VERSION:-latest}`. Docker reuses
+the cache while the value is unchanged and rebuilds from the matching `ARG` when
+it changes. Add another package with one `resolve_npm_version` line. A failed
+lookup leaves the variable unset, so stacks build with their default; the stacks
+are still updated, and the run exits 1.
+
 `build --pull` refreshes base images and rebuilds local images.
 `pull --ignore-buildable` pulls registry images and does not pull those local
 images. `up -d` recreates a container only when its image or service

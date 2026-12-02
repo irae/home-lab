@@ -44,7 +44,10 @@ build time. `fd-find` is linked as `fd`; including `fd` and `rg` avoids Pi needi
 to download them at runtime. Direct public GitHub destinations are outside the
 firewall's allowed CIDRs, but those rules do not exclude relays on allowed
 networks. Node 24 comes from nvm at `/usr/local/nvm`. The build updates npm to
-latest, then runs `npm install -g --ignore-scripts @earendil-works/pi-coding-agent`.
+latest. A separate later layer runs
+`npm install -g --ignore-scripts @earendil-works/pi-coding-agent@${PI_VERSION}`.
+`PI_VERSION` is a build argument that Compose takes from the environment and
+defaults to `latest`.
 The build has network access of its own; runtime egress restrictions are not a
 build-time dependency or supply-chain policy.
 
@@ -112,6 +115,12 @@ docker compose up -d --build
 ```
 
 `docker compose build` and `docker compose restart` leave the existing container on the old image. `up -d --build` replaces the container. The home volume stays.
+
+Docker caches the Pi layer by its command text, so the default `latest` does not fetch a newer Pi on rebuild. The nightly [host image timer](../host/README.md#image-update-workflow) sets `PI_VERSION` to the current npm version, so a new Pi release is picked up the next night. To update Pi by hand, pass the version yourself; only the Pi layer and later layers rebuild:
+
+```bash
+PI_VERSION="$(npm view @earendil-works/pi-coding-agent version)" docker compose up -d --build
+```
 
 The egress filter is a separate root install. An image rebuild does not run that step again. After `sandbox-egress.sh` changes, run `systemctl restart local-llm-sandboxed-egress.service` as root.
 
