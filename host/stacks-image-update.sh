@@ -21,6 +21,14 @@
 # stack failed, so the systemd unit records a failure. A failed build or
 # registry pull skips up -d for that stack only.
 #
+# Before the loop, the script looks up current npm versions once and exports
+# them, for example PI_VERSION. A compose file opts in with a build argument
+# such as PI_VERSION: ${PI_VERSION:-latest}. Docker caches layers by their
+# build-argument values, so a new version rebuilds from the matching ARG on,
+# while an unchanged one reuses the cache. Stacks that do not reference a
+# variable ignore it. A failed lookup leaves the variable unset (compose falls
+# back to its default), logs an error, and makes the run exit 1.
+#
 # There is no retry loop. There is no "already up to date" shortcut.
 # An optional first argument overrides the stacks root for tests.
 
@@ -40,6 +48,26 @@ then
     echo "stacks-image-update: ERROR stacks root is not a directory"
     exit 1
 fi
+
+resolve_npm_version()
+{
+    var_name="$1"
+    package="$2"
+    unset "${var_name}"
+
+    version="$(curl -fsS --max-time 30 "https://registry.npmjs.org/${package}/latest" | jq -r '.version')"
+    if [[ ! "${version}" =~ ^[0-9]+\.[0-9]+\.[0-9]+([-+][0-9A-Za-z.+-]+)?$ ]]
+    then
+        echo "stacks-image-update: ERROR cannot resolve ${package} version; ${var_name} left unset"
+        failed=1
+        return
+    fi
+
+    export "${var_name}=${version}"
+    echo "stacks-image-update: ${var_name}=${version} (${package})"
+}
+
+resolve_npm_version PI_VERSION @earendil-works/pi-coding-agent
 
 for entry in "${STACKS_ROOT}"/*
 do

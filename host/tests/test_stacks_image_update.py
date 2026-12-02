@@ -15,6 +15,7 @@ class StacksImageUpdateTest(unittest.TestCase):
         stub = self.root / "docker"
         stub.write_text('''#!/bin/sh
 printf '%s %s\\n' "$PWD" "$*" >> "$TEST_COMMANDS"
+printf 'PI_VERSION=%s\\n' "${PI_VERSION-unset}" >> "$TEST_DOCKER_ENV"
 if [ "$PWD" = "$FAIL_DIR" ] && [ "$*" = "$FAIL_COMMAND" ]
 then
     exit 1
@@ -22,12 +23,28 @@ fi
 exit 0
 ''')
         stub.chmod(0o755)
+        curl = self.root / "curl"
+        curl.write_text('''#!/bin/sh
+printf '%s\\n' "$*" >> "$TEST_CURL"
+if [ -n "$CURL_FAIL" ]
+then
+    exit 22
+fi
+printf '%s\\n' "$NPM_LATEST_JSON"
+''')
+        curl.chmod(0o755)
         self.commands = self.root / "commands"
+        self.docker_env = self.root / "docker-env"
+        self.curl_calls = self.root / "curl-calls"
         self.env = dict(
             os.environ,
             PATH=f"{self.root}:{os.environ['PATH']}",
             LC_ALL="C",
             TEST_COMMANDS=str(self.commands),
+            TEST_DOCKER_ENV=str(self.docker_env),
+            TEST_CURL=str(self.curl_calls),
+            NPM_LATEST_JSON='{"name": "x", "version": "1.7.0"}',
+            CURL_FAIL="",
             FAIL_DIR="",
             FAIL_COMMAND="",
         )
@@ -39,10 +56,10 @@ exit 0
         (stack / "compose.yaml").write_text("services: {}\n")
         return stack
 
-    def run_worker(self, fail_dir="", fail_command=""):
+    def run_worker(self, fail_dir="", fail_command="", **env):
         return subprocess.run(
             ["bash", self.script, str(self.stacks)],
-            env=dict(self.env, FAIL_DIR=fail_dir, FAIL_COMMAND=fail_command),
+            env=dict(self.env, FAIL_DIR=fail_dir, FAIL_COMMAND=fail_command, **env),
             text=True,
             capture_output=True,
         )
@@ -111,6 +128,45 @@ exit 0
             f"{stack} compose build --pull",
             f"{stack} compose pull --ignore-buildable",
         ])
+
+    def docker_pi_versions(self):
+        return set(self.docker_env.read_text().splitlines())
+
+    def test_pi_version_is_resolved_once_and_passed_to_every_compose_command(self):
+        self.add_stack("dozzle")
+        self.add_stack("local-llm-sandboxed")
+
+        result = self.run_worker()
+
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertEqual(self.curl_calls.read_text().splitlines(), [
+            "-fsS --max-time 30 https://registry.npmjs.org/@earendil-works/pi-coding-agent/latest",
+        ])
+        self.assertEqual(self.docker_pi_versions(), {"PI_VERSION=1.7.0"})
+        self.assertIn("PI_VERSION=1.7.0", result.stdout)
+
+    def test_pi_version_lookup_failure_still_updates_stacks_but_fails_the_run(self):
+        stack = self.add_stack("local-llm-sandboxed")
+
+        result = self.run_worker(CURL_FAIL="1", PI_VERSION="stale")
+
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("cannot resolve", result.stdout)
+        self.assertEqual(self.recorded(), [
+            f"{stack} compose build --pull",
+            f"{stack} compose pull --ignore-buildable",
+            f"{stack} compose up -d",
+        ])
+        self.assertEqual(self.docker_pi_versions(), {"PI_VERSION=unset"})
+
+    def test_unexpected_pi_version_text_is_rejected(self):
+        self.add_stack("local-llm-sandboxed")
+
+        result = self.run_worker(NPM_LATEST_JSON='{"version": "1.7.0; rm -rf /"}')
+
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("cannot resolve", result.stdout)
+        self.assertEqual(self.docker_pi_versions(), {"PI_VERSION=unset"})
 
     def test_missing_compose_file_is_an_error(self):
         result = self.run_worker()
