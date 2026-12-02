@@ -6,6 +6,10 @@ services:
       additional_contexts:
         dotfiles: /home/irae/.dotfiles
         sshkeys: /home/irae/.ssh
+      args:
+        # npm version or dist-tag. The host image timer exports the current
+        # version; "latest" alone does not bust the build cache.
+        PI_VERSION: ${PI_VERSION:-latest}
     container_name: local-llm-sandboxed
     restart: unless-stopped
     user: "0:0"

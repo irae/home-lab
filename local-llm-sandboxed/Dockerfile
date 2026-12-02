@@ -32,13 +32,18 @@ RUN mkdir -p "$NVM_DIR" \
  && nvm install 24 \
  && nvm alias default 24 \
  && npm install -g npm@latest \
- && npm install -g --ignore-scripts @earendil-works/pi-coding-agent \
  && node_bin="$(dirname "$(nvm which current)")" \
  && ln -sf "$node_bin/node" /usr/local/bin/node \
  && ln -sf "$node_bin/npm" /usr/local/bin/npm \
  && ln -sf "$node_bin/npx" /usr/local/bin/npx \
- && ln -sf "$node_bin/pi" /usr/local/bin/pi \
  && ln -sf /usr/bin/fdfind /usr/local/bin/fd
+
+# The host image timer sets PI_VERSION; "latest" alone stays cached.
+ARG PI_VERSION=latest
+RUN . "$NVM_DIR/nvm.sh" \
+ && npm install -g --ignore-scripts "@earendil-works/pi-coding-agent@${PI_VERSION}" \
+ && ln -sf "$(dirname "$(nvm which current)")/pi" /usr/local/bin/pi \
+ && pi --version
 
 RUN mkdir -p /usr/share/omarchy/default/bash \
  && touch /usr/share/omarchy/default/bash/rc \
