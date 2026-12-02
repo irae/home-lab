@@ -12,11 +12,13 @@ services:
     environment:
       HOME: /data
       MANAGEMENT_STATIC_PATH: /data/static
-    # Loopback-only so Docker starts before Tailscale; Tailscale Serve publishes HTTPS on 5009.
+    # Loopback 5009 so Docker starts before Tailscale; Tailscale Serve publishes HTTPS on 5009.
+    # 8317 is plain HTTP on all interfaces for LAN use when Tailscale is off.
     # Docker's bridge makes forwarded requests non-local inside the container, so config.yaml
     # needs server.host: "" and management.allow-remote: true.
     ports:
       - "127.0.0.1:5009:8317"
+      - "0.0.0.0:8317:8317"
     volumes:
       - type: bind
         source: /data/volumes/cliproxyapi

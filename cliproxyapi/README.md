@@ -47,6 +47,9 @@ tailscale serve status
 
 - Proxy base URL: `https://<tailnet-host>:5009`
 - Management UI: `https://<tailnet-host>:5009/management.html`
+- LAN (plain HTTP, also works when Tailscale is off): `http://<host>.local:8317`
+  or `http://<host-lan-ip>:8317`. API keys and the management secret cross the
+  LAN unencrypted.
 
 5. Sign in to the Management UI with your `management.secret-key` to add
 providers, or run headless OAuth logins inside the container:
