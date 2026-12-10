@@ -35,21 +35,22 @@ any optional routing/model settings).
 ```bash
 cd /data/stacks/cliproxyapi
 docker compose up -d --wait
-curl --fail http://127.0.0.1:5009/healthz
+curl --fail http://127.0.0.1:8317/healthz
 ```
 
-4. Publish HTTPS on the tailnet once (as Tailscale operator or root):
+4. Use `http://<host-lan-ip>:8317` from clients with a route to the host, or
+   `http://127.0.0.1:8317` on the host. CLIProxyAPI is not published through
+   Tailscale Serve. Plain HTTP sends API keys and the management secret
+   unencrypted; use a trusted network or an SSH tunnel.
 
-```bash
-tailscale serve --bg --https=5009 http://127.0.0.1:5009
-tailscale serve status
-```
-
-- Proxy base URL: `https://<tailnet-host>:5009`
-- Management UI: `https://<tailnet-host>:5009/management.html`
-- LAN (plain HTTP, also works when Tailscale is off): `http://<host>.local:8317`
-  or `http://<host-lan-ip>:8317`. API keys and the management secret cross the
-  LAN unencrypted.
+| Use | Path to append |
+| --- | --- |
+| Management UI | `/management.html` |
+| Management API | `/v0/management` |
+| OpenAI-compatible client base | `/v1` |
+| Codex backend client base | `/backend-api/` |
+| Anthropic-compatible client base | No suffix (`/v1/messages` is the endpoint) |
+| Gemini-compatible API | `/v1beta` |
 
 5. Sign in to the Management UI with your `management.secret-key` to add
 providers, or run headless OAuth logins inside the container:
