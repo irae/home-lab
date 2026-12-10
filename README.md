@@ -48,7 +48,8 @@ what still needs checking on the running system.
 
 `/home/irae/.ssh/authorized_keys` is the source of truth for lab SSH public
 keys. Shell SSH stacks copy that file at image build time and use key-only
-login as the application user. After adding or revoking a key, rebuild and
+login as the application user. The shared daemon and root warning live in
+[`ssh/`](ssh/README.md), which is not a stack. After adding or revoking a key, rebuild and
 recreate each shell SSH stack with `docker compose up -d --build`; restarting
 alone does not refresh the keys.
 
@@ -57,6 +58,7 @@ alone does not refresh the keys.
 | `2201` | [LLM sandbox](local-llm-sandboxed/README.md) | Shell as `haku` |
 | `2202` | [Hermes](hermes/README.md) | Shell as `hermes` |
 | `2203` | [Forgejo](forgejo/README.md) | Git-only as `git`, on Tailscale |
+| `2204` | [Mendel sandbox](mendel-sandbox/README.md) | Shell as `node` |
 
 Forgejo uses the same allowlist but stores keys on the Forgejo account. Run
 its documented sync after changing the host allowlist; pulling the official

@@ -5,9 +5,9 @@ RUN apt-get update \
  && rm -rf /var/lib/apt/lists/*
 
 COPY --from=sshkeys /authorized_keys /etc/ssh/authorized_keys
-COPY --from=sshd /sshd-run.sh /usr/local/bin/sshd-run.sh
+COPY --from=ssh /sshd-run.sh /usr/local/bin/sshd-run.sh
 COPY --chmod=755 ssh-shell.sh /usr/local/bin/ssh-shell
-COPY --chmod=644 root-shell-warning.sh /usr/local/share/root-shell-warning.sh
+COPY --from=ssh --chmod=644 /root-shell-warning.sh /usr/local/share/root-shell-warning.sh
 
 RUN chmod 644 /etc/ssh/authorized_keys \
  && chmod 755 /usr/local/bin/sshd-run.sh \

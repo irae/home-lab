@@ -6,6 +6,7 @@ services:
       additional_contexts:
         dotfiles: /home/irae/.dotfiles
         sshkeys: /home/irae/.ssh
+        ssh: /data/stacks/ssh
       args:
         # npm version or dist-tag. The host image timer exports the current
         # version; "latest" alone does not bust the build cache.

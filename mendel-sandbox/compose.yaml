@@ -1,0 +1,32 @@
+services:
+  mendel-sandbox:
+    image: mendel-sandbox:1
+    build:
+      context: .
+      additional_contexts:
+        sshkeys: /home/irae/.ssh
+        ssh: /data/stacks/ssh
+      args:
+        # npm version or dist-tag. The host image timer exports the current
+        # version; "latest" alone does not bust the build cache.
+        PI_VERSION: ${PI_VERSION:-latest}
+    container_name: mendel-sandbox
+    hostname: mendel-sandbox
+    restart: unless-stopped
+    # sshd binds port 22 and opens sessions as node. The image USER is node,
+    # but this process must be root, so plain docker exec is root too.
+    user: "0:0"
+    environment:
+      SSHD_ALLOW_USERS: node
+      SSHD_PERMIT_ROOT_LOGIN: "no"
+    # Default bridge NAT, so outbound internet is unrestricted. No named volume
+    # and no tmpfs workspace: the writable layer stays on disk. reset.sh removes
+    # the container, which deletes that layer, then starts a new one.
+    ports:
+      - "0.0.0.0:2204:22"
+    healthcheck:
+      test: ["CMD", "bash", "-c", "node --version >/dev/null && pi --version >/dev/null && exec 3<>/dev/tcp/127.0.0.1/22"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s

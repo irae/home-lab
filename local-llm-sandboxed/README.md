@@ -126,7 +126,7 @@ The egress filter is a separate root install. An image rebuild does not run that
 
 ## SSH
 
-The container runs OpenSSH on port 22; host port 2201 is published on all interfaces for LAN and Tailscale access. Connect with `ssh -p 2201 haku@sheeta`. Password authentication and root SSH login are disabled; the root daemon drops privileges to `haku` for sessions. Compose retains `CHOWN` so sshd can assign `/dev/pts/*` terminals to `haku`; SSH validation must include an interactive PTY (`ssh -tt`), not just remote commands. Authentication uses the existing public keys copied from `/home/irae/.ssh/authorized_keys` at build time. Add keys there and rebuild the image. Host keys persist in `/data/volumes/local-llm-sandboxed/ssh-hostkeys` across builds and container recreations.
+The container runs OpenSSH on port 22, using the scripts in [`ssh/`](../ssh/README.md). Host port 2201 is published on all interfaces for LAN and Tailscale access. Connect with `ssh -p 2201 haku@sheeta`. Password authentication and root SSH login are disabled; the root daemon drops privileges to `haku` for sessions. Compose retains `CHOWN` so sshd can assign `/dev/pts/*` terminals to `haku`; SSH validation must include an interactive PTY (`ssh -tt`), not just remote commands. Authentication uses the existing public keys copied from `/home/irae/.ssh/authorized_keys` at build time. Add keys there and rebuild the image. Host keys persist in `/data/volumes/local-llm-sandboxed/ssh-hostkeys` across builds and container recreations.
 
 ## Network and egress
 

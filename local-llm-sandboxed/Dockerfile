@@ -55,9 +55,9 @@ RUN mkdir -p /usr/share/omarchy/default/bash \
 
 COPY --from=dotfiles . /opt/dotfiles
 COPY entrypoint.sh /usr/local/bin/entrypoint.sh
-COPY sshd-run.sh /usr/local/bin/sshd-run.sh
+COPY --from=ssh /sshd-run.sh /usr/local/bin/sshd-run.sh
 COPY --from=sshkeys /authorized_keys /etc/ssh/authorized_keys
-COPY --chmod=644 root-shell-warning.sh /usr/local/share/root-shell-warning.sh
+COPY --from=ssh --chmod=644 /root-shell-warning.sh /usr/local/share/root-shell-warning.sh
 RUN chmod 755 /usr/local/bin/entrypoint.sh /usr/local/bin/sshd-run.sh \
  && chown root:root /etc/ssh/authorized_keys \
  && chmod 644 /etc/ssh/authorized_keys \

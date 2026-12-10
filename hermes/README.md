@@ -21,7 +21,7 @@ application user can do with its files, credentials, or network access.
 ## Container and storage
 
 - Local `hermes-ssh:latest` image based on `nousresearch/hermes-agent:latest`; upstream init and `gateway run` with supervised sshd and T3 Code.
-- The build reuses `local-llm-sandboxed/sshd-run.sh` and copies only `/home/irae/.ssh/authorized_keys` from its build context.
+- The build copies `ssh/sshd-run.sh`, `ssh/root-shell-warning.sh`, and `/home/irae/.ssh/authorized_keys`.
 - `HERMES_UID=1000`, `HERMES_GID=1000`; no Compose `user:` override.
 - Normal Docker bridge/NAT; `restart: unless-stopped`; API and T3 HTTP healthcheck.
 - Bind `/data/volumes/hermes:/opt/data`, owned by `irae:irae`, mode `0700`.
@@ -82,8 +82,8 @@ docker compose up -d
   Interactive logins and remote commands use the same `/opt/data` configuration as
   Docker exec. The login PATH is taken from the base image at build time.
 - Root maintenance only: `docker exec -it --user root hermes bash`. Interactive root
-  Bash shells display a warning and the normal-use commands; agents and coding work
-  should run as `hermes`. Upstream root initialization and supervision are unchanged.
+  Bash shells display a maintenance warning; agents and coding work should run as
+  `hermes`. Upstream root initialization and supervision are unchanged.
 - Update: `docker compose build --pull`, then `docker compose up -d`; no
   in-container self-update. Each build checks GitHub for the latest stable T3
   Code release. The official archive includes T3 Connect configuration.
@@ -120,7 +120,6 @@ docker compose up -d
 - `Dockerfile`: local image with OpenSSH and the checksum-verified stable T3 Code release.
 - `t3-run.sh`: s6 service entry point for T3 Code under the `hermes` account.
 - `ssh-shell.sh`: SSH login shell loading the authoritative s6 environment before Bash.
-- `root-shell-warning.sh`: interactive root Bash maintenance warning and normal-use commands.
 - `compose.yaml`: local image build, private state bind, and dashboard/API/SSH/T3 port mappings.
 - `config.yaml`: starter settings copied to the volume once; edit the volume copy after setup.
 - `/data/volumes/hermes/.env`: web password/session secret, API key, and setup-managed secrets.

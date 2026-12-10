@@ -5,7 +5,7 @@ services:
       context: .
       additional_contexts:
         sshkeys: /home/irae/.ssh
-        sshd: /data/stacks/local-llm-sandboxed
+        ssh: /data/stacks/ssh
     container_name: hermes
     hostname: sheeta-hermes
     restart: unless-stopped
