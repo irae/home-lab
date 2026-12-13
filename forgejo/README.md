@@ -15,25 +15,23 @@ On the host, as `irae`:
 cd /data/stacks/forgejo
 install -d -m 0700 /data/volumes/forgejo
 (set -eu -o noclobber; umask 077
-  host=$(tailscale status --json | jq -er '.Self.DNSName | rtrimstr(".")')
-  printf 'FORGEJO_ROOT_URL=https://%s:5005/\n' "$host" > .env)
+  printf 'FORGEJO_ROOT_URL=http://%s.local:5005/\n' "$(hostname -s)" > .env)
 docker compose up -d --wait
 ```
 
-Publish HTTPS and SSH on the tailnet once, as the Tailscale operator or root:
+Create `.env` only on first setup. Its `FORGEJO_ROOT_URL` is the canonical web
+URL. Docker publishes plain HTTP on all host interfaces (`5005` → container
+`3000`); use `http://sheeta.local:5005/` on the LAN. There is no Tailscale
+Serve HTTPS forward for Forgejo.
+
+Git SSH is separate. Docker publishes it on loopback only (`127.0.0.1:2203`
+→ container `22`). Publish it on the tailnet once, as the Tailscale operator
+or root:
 
 ```bash
-tailscale serve --bg --https=5005 http://127.0.0.1:4005
 tailscale serve --bg --tcp=2203 tcp://127.0.0.1:2203
 tailscale serve status
 ```
-
-Create `.env` only on first setup. Its `FORGEJO_ROOT_URL` is the HTTPS web URL;
-old `FORGEJO_BIND_IP` entries are no longer used. Docker publishes HTTP
-(`127.0.0.1:4005` → container `3000`) and SSH (`127.0.0.1:2203` → container
-`22`) on loopback only, so it can restart Forgejo before Tailscale is ready.
-Tailscale Serve keeps both forwards across reboot and exposes them on the
-tailnet, not the LAN. HTTPS terminates at Tailscale Serve on port `5005`.
 
 Forgejo advertises SSH clone URLs as `git@forgejo:<owner>/<repo>.git`. Set
 `Host forgejo` in the client's SSH config to reach `sheeta` as `git` on port
@@ -103,7 +101,7 @@ temporary **All (public, private, and limited)** access token scoped to
 stack directory and enter the token at the prompt:
 
 ```bash
-python3 sync-ssh-keys.py --prune "http://$(docker compose port forgejo 3000)/"
+python3 sync-ssh-keys.py --prune http://127.0.0.1:5005/
 ```
 
 Revoke the token afterward. The script adds missing keys and removes only stale

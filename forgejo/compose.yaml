@@ -8,7 +8,7 @@ services:
     environment:
       FORGEJO__database__DB_TYPE: sqlite3
       FORGEJO__database__PATH: /var/lib/gitea/data/forgejo.db
-      FORGEJO__server__ROOT_URL: "${FORGEJO_ROOT_URL:-http://localhost:4005/}"
+      FORGEJO__server__ROOT_URL: "${FORGEJO_ROOT_URL:-http://localhost:5005/}"
       FORGEJO__server__DISABLE_SSH: "false"
       FORGEJO__server__START_SSH_SERVER: "true"
       FORGEJO__server__SSH_DOMAIN: forgejo
@@ -22,7 +22,7 @@ services:
       FORGEJO__actions__ENABLED: "true"
       FORGEJO__actions__DEFAULT_ACTIONS_URL: https://data.forgejo.org
     ports:
-      - "127.0.0.1:4005:3000"
+      - "5005:3000"
       - "127.0.0.1:2203:22"
     volumes:
       - type: bind

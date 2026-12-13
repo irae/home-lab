@@ -9,7 +9,7 @@ services:
       JOB_FINDER_ENV: prod
       TYPESAFE_API_KEY: "${TYPESAFE_API_KEY:-}"
     ports:
-      - "127.0.0.1:5007:3000"
+      - "5007:3000"
     volumes:
       - type: bind
         source: /data/volumes/job-finder
