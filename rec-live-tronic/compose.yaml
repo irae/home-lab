@@ -3,12 +3,20 @@ services:
     build: ./app
     init: true
     restart: unless-stopped
-    stop_grace_period: 45s
+    stop_grace_period: 60s
+    environment:
+      REC_LIVE_STALL_RETRY_WINDOW_SECONDS: "14400"
     ports:
       - "127.0.0.1:5009:8787"
     volumes:
-      - /data/volumes/rec-live-tronic/state:/var/lib/rec-live-tronic
-      - /data/volumes/rec-live-tronic/recordings:/srv/rec-live-tronic/recordings
+      - type: bind
+        source: /data/volumes/rec-live-tronic/state
+        target: /var/lib/rec-live-tronic
+        bind: { create_host_path: false }
+      - type: bind
+        source: /data/volumes/rec-live-tronic/recordings
+        target: /srv/rec-live-tronic/recordings
+        bind: { create_host_path: false }
     healthcheck:
       test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8787/health"]
       interval: 30s
