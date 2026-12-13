@@ -1,0 +1,16 @@
+services:
+  recorder:
+    build: ./app
+    init: true
+    restart: unless-stopped
+    stop_grace_period: 45s
+    ports:
+      - "127.0.0.1:5009:8787"
+    volumes:
+      - /data/volumes/rec-live-tronic/state:/var/lib/rec-live-tronic
+      - /data/volumes/rec-live-tronic/recordings:/srv/rec-live-tronic/recordings
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8787/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
