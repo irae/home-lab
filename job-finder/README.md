@@ -39,17 +39,39 @@ tailscale serve --bg --https=5007 http://127.0.0.1:5007
 
 ## Automated verification and deployment
 
-Forgejo Actions runs the setup-script tests, Forgejo helper tests, unit tests,
-functional tests, typecheck, and UI build in one Node 26 job. Dependencies are
-installed once; the npm download cache is keyed by `package.json` and
-`package-lock.json`.
+GitHub Actions verifies every push to `main` of the public
+`irae/job-finder` repository. Nothing on GitHub can reach this host, so the
+host polls instead: the `job-finder-poll.timer` user timer runs
+[`poll.sh`](poll.sh) every 5 minutes. It asks GitHub's public API, without a
+token, for the newest successful `Verify` run on a `main` push, and calls
+[`deploy.sh`](deploy.sh) with that commit SHA when it differs from the one in
+`/data/volumes/forgejo-deploy/state/job-finder.sha`. A SHA whose deployment
+failed is written to `job-finder.failed` and skipped until a newer one passes.
 
-A successful push to `main` calls the host deployment service with that commit
-SHA. [`deploy.sh`](deploy.sh) accepts only the current `origin/main`, builds the
+[`deploy.sh`](deploy.sh) accepts only the current `origin/main`, builds the
 new image before downtime, takes a stopped data backup, starts the exact tested
 revision, and restores the previous image and data if the health check fails.
-Backups are private under `/data/volumes/job-finder-backups`, with the latest
-three retained.
+If `main` has moved past the verified SHA, it waits for the next poll. If the
+newest `main` commit fails verification, nothing deploys until a later commit
+passes. Backups are private under `/data/volumes/job-finder-backups`, with the
+latest three retained. The lock and state files still live under
+`/data/volumes/forgejo-deploy`.
+
+Install or update the timer as `irae` after pulling this checkout. It points
+the app checkout at GitHub, installs and enables the user units, and removes
+Job Finder from the [Forgejo deploy service](../host/forgejo-deploy/README.md):
+
+```bash
+/data/stacks/job-finder/install-poll.sh
+```
+
+Checks and tests:
+
+```bash
+systemctl --user list-timers job-finder-poll.timer
+journalctl --user -u job-finder-poll.service -n 100
+bash /data/stacks/job-finder/poll.test.sh
+```
 
 ## Manual update
 

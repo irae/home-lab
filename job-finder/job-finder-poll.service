@@ -1,0 +1,9 @@
+[Unit]
+Description=Deploy the latest verified Job Finder main from GitHub
+Documentation=file:///data/stacks/job-finder/README.md
+After=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/data/stacks/job-finder/poll.sh
+TimeoutStartSec=35min
