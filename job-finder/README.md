@@ -67,11 +67,13 @@ Job Finder from the [Forgejo deploy service](../host/forgejo-deploy/README.md):
 /data/stacks/job-finder/install-poll.sh
 ```
 
-Checks and tests:
+Checks and tests. Read the log by identifier, not with `-u`: journald can
+drop the unit from the last lines of short-lived scripts, including the
+deploy result.
 
 ```bash
 systemctl --user list-timers job-finder-poll.timer
-journalctl --user -u job-finder-poll.service -n 100
+journalctl --user -t job-finder-poll -n 100
 bash /data/stacks/job-finder/poll.test.sh
 ```
 
