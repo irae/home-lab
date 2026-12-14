@@ -17,12 +17,14 @@ backups=/data/volumes/job-finder-backups
 state=/data/volumes/forgejo-deploy/state/job-finder.sha
 new_image=job-finder:$sha
 previous_image=
+previous_head=
 backup=
 backup_tmp=
 stopped=0
 finished=0
 
 recover() {
+  [ -z "$previous_head" ] || git -C "$app" reset -q --hard "$previous_head" || true
   [ "$stopped" -eq 1 ] || return 0
   echo "deployment failed; restoring previous Job Finder"
   docker compose -f "$stack/compose.yaml" stop job-finder >/dev/null 2>&1 || true
@@ -50,6 +52,7 @@ if [ "$remote" != "$sha" ]; then
   exit 0
 fi
 
+previous_head=$(git -C "$app" rev-parse HEAD)
 git -C "$app" checkout main
 git -C "$app" merge --ff-only "$sha"
 

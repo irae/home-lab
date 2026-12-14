@@ -46,7 +46,9 @@ host polls instead: the `job-finder-poll.timer` user timer runs
 token, for the newest successful `Verify` run on a `main` push, and calls
 [`deploy.sh`](deploy.sh) with that commit SHA when it differs from the one in
 `/data/volumes/forgejo-deploy/state/job-finder.sha`. A SHA whose deployment
-failed is written to `job-finder.failed` and skipped until a newer one passes.
+failed is written to `job-finder.failed` and skipped until a newer one passes;
+delete that file to retry it. A failed deployment also resets the app checkout
+to the deployed revision, so the nightly image rebuild keeps building it.
 
 [`deploy.sh`](deploy.sh) accepts only the current `origin/main`, builds the
 new image before downtime, takes a stopped data backup, starts the exact tested

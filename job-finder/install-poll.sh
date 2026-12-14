@@ -16,6 +16,7 @@ systemctl --user daemon-reload
 systemctl --user enable --now job-finder-poll.timer
 
 manage=/data/stacks/host/forgejo-deploy/manage-app.sh
-if "$manage" list | cut -f1 | grep -qx job-finder; then "$manage" remove job-finder; fi
+apps=$("$manage" list)
+if grep -qx job-finder <<<"$(cut -f1 <<<"$apps")"; then "$manage" remove job-finder; fi
 
 systemctl --user list-timers job-finder-poll.timer --no-pager

@@ -10,14 +10,17 @@ configuration maps application names to key files and exact executable commands:
 ```json
 {
   "apps": {
-    "job-finder": {
-      "keyFile": "/data/volumes/forgejo-deploy/keys/job-finder",
-      "command": ["/data/stacks/job-finder/deploy.sh"],
+    "example-app": {
+      "keyFile": "/data/volumes/forgejo-deploy/keys/example-app",
+      "command": ["/data/stacks/example-app/deploy.sh"],
       "timeoutMs": 1800000
     }
   }
 }
 ```
+
+Job Finder no longer uses this service; it deploys by polling GitHub
+(see [`job-finder/README.md`](../../job-finder/README.md)).
 
 Requests can provide only a 40-character Git commit SHA. They cannot choose a
 command or add arguments.
@@ -38,7 +41,7 @@ The systemd user unit points at the versioned server in this checkout.
 
 ```bash
 openssl rand -hex 32 | /data/stacks/host/forgejo-deploy/manage-app.sh set \
-  job-finder /data/stacks/job-finder/deploy.sh
+  example-app /data/stacks/example-app/deploy.sh
 ```
 
 When configuring Forgejo, generate the key once in memory and pipe the same
@@ -50,7 +53,7 @@ List or remove applications:
 
 ```bash
 /data/stacks/host/forgejo-deploy/manage-app.sh list
-/data/stacks/host/forgejo-deploy/manage-app.sh remove job-finder
+/data/stacks/host/forgejo-deploy/manage-app.sh remove example-app
 ```
 
 ## API
@@ -60,7 +63,7 @@ curl --fail \
   -H "Authorization: Bearer $DEPLOY_API_KEY" \
   -H 'Content-Type: application/json' \
   -d '{"sha":"<40-character-commit-sha>"}' \
-  http://sheeta:5008/v1/deploy/job-finder
+  http://sheeta:5008/v1/deploy/example-app
 ```
 
 ## Checks
