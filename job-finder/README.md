@@ -28,14 +28,9 @@ docker compose up -d --build --wait
 curl --fail http://127.0.0.1:5007/api/status
 ```
 
-The UI and Intake API listen on host loopback at `http://127.0.0.1:5007/`.
-The app has no login. Tailscale Serve publishes it on the tailnet at
-`https://<sheeta-tailnet-name>:5007/`. Set up the forward once, as the
-Tailscale operator or root:
-
-```bash
-tailscale serve --bg --https=5007 http://127.0.0.1:5007
-```
+The UI and Intake API listen on host port 5007 on every interface, for
+example `http://sheeta.local:5007/` on the LAN or `http://sheeta:5007/` over
+Tailscale. The app has no login.
 
 ## Automated verification and deployment
 
